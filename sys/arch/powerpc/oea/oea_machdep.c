@@ -1,4 +1,4 @@
-/*	$NetBSD: oea_machdep.c,v 1.91 2026/12/31 16:14:44 jmcneill Exp $	*/
+/*	$NetBSD: oea_machdep.c,v 1.92 2027/01/01 16:08:50 jmcneill Exp $	*/
 
 /*
  * Copyright (C) 2002 Matt Thomas
@@ -33,7 +33,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: oea_machdep.c,v 1.91 2026/12/31 16:14:44 jmcneill Exp $");
+__KERNEL_RCSID(0, "$NetBSD: oea_machdep.c,v 1.92 2027/01/01 16:08:50 jmcneill Exp $");
 
 #ifdef _KERNEL_OPT
 #include "opt_altivec.h"
@@ -528,8 +528,8 @@ mpc601_ioseg_add(paddr_t pa, register_t len)
 	} while (/*CONSTCOND*/ 0)
 #define	IBAT_RESET(n)	IBAT_SET(n, 0, 0)
 	
-void
-oea_iobat_add(paddr_t pa, register_t len)
+static void
+oea_iobat_add_common(paddr_t pa, register_t len, bool wc)
 {
 	static int z = 1;
 	const u_int n = BAT_BL_TO_SIZE(len) / BAT_BL_TO_SIZE(BAT_BL_8M);
@@ -553,13 +553,15 @@ oea_iobat_add(paddr_t pa, register_t len)
 	if (len > BAT_BL_256M && (oeacpufeat & OEACPU_XBSEN) == 0) {
 		u_int xn = BAT_BL_TO_SIZE(len) >> 28;
 		while (xn-- > 0) {
-			oea_iobat_add(pa, BAT_BL_256M);
+			oea_iobat_add_common(pa, BAT_BL_256M, wc);
 			pa += 0x10000000;
 		}
 		return;
 	} 
 
-	const register_t batl = BATL(pa, BAT_I|BAT_G, BAT_PP_RW);
+	const register_t batl =
+	    wc ? BATL(pa, BAT_I, BAT_PP_RW) :
+		 BATL(pa, BAT_I|BAT_G, BAT_PP_RW);
 	const register_t batu = BATU(pa, len, BAT_Vs);
 
 	for (u_int j = 0; j < n; j++) {
@@ -602,6 +604,18 @@ oea_iobat_add(paddr_t pa, register_t len)
 	default:
 		break;
 	}
+}
+
+void
+oea_iobat_add(paddr_t pa, register_t len)
+{
+	oea_iobat_add_common(pa, len, false);
+}
+
+void
+oea_iobat_add_wc(paddr_t pa, register_t len)
+{
+	oea_iobat_add_common(pa, len, true);
 }
 
 void
