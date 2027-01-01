@@ -1,6 +1,6 @@
-.\" 	$NetBSD: ftp.1,v 1.163 2026/02/07 03:11:20 lukem Exp $
+.\" 	$NetBSD: ftp.1,v 1.164 2027/01/01 23:17:25 lukem Exp $
 .\"
-.\" Copyright (c) 1996-2026 The NetBSD Foundation, Inc.
+.\" Copyright (c) 1996-2027 The NetBSD Foundation, Inc.
 .\" All rights reserved.
 .\"
 .\" This code is derived from software contributed to The NetBSD Foundation
@@ -57,7 +57,7 @@
 .\"
 .\"	@(#)ftp.1	8.3 (Berkeley) 10/9/94
 .\"
-.Dd February 7, 2026
+.Dd January 2, 2027
 .Dt FTP 1
 .Os
 .Sh NAME
@@ -2157,15 +2157,29 @@ and
 The
 .Pa .netrc
 file contains login and initialization information
-used by the auto-login process.
-It resides in the user's home directory,
+used by the auto-login process, and
+resides in the user's home directory,
 unless overridden with the
 .Fl N Ar netrc
 option, or specified in the
 .Ev NETRC
 environment variable.
-The following tokens are recognized; they may be separated by spaces,
-tabs, or new-lines:
+.Pp
+The
+.Pa .netrc
+file format is tokens with optional arguments,
+where the tokens and arguments are separated by
+spaces, tabs, new-lines, or commas
+.Pq Ql \&, .
+Tokens containing these separators may be quoted by enclosing with double
+.Pq Ql \&"
+quotes.
+The backslash
+.Pq Ql \e
+preceding a special character (separators, quotes, and backslash)
+prevents that character from having its special meaning.
+.Pp
+The following tokens and their optional arguments are recognized:
 .Bl -tag -width password
 .It Ic machine Ar name
 Identify a remote machine
