@@ -1,4 +1,4 @@
-# $NetBSD: Makefile,v 1.36 2026/07/16 02:50:11 riastradh Exp $
+# $NetBSD: Makefile,v 1.37 2027/01/01 22:07:52 riastradh Exp $
 #
 
 NOMAN=		# defined
@@ -43,6 +43,7 @@ TESTS_C+=	t_dlerror-cleared
 TESTS_C+=	t_dlerror-false
 TESTS_C+=	t_dlinfo
 TESTS_C+=	t_dlvsym
+TESTS_C+=	t_fork
 TESTS_C+=	t_hash
 TESTS_C+=	t_ifunc
 TESTS_C+=	t_ifunc_norelro
@@ -62,6 +63,10 @@ SRCS.t_ifunc_norelro_now=	t_ifunc.c
 LDADD.t_dlclose_thread+=	-lpthread
 LDADD.t_dlclose_thread+=	-Wl,-rpath,${TESTSDIR}
 LDADD.t_dlclose_thread+=	-Wl,--export-dynamic
+
+LDADD.t_fork+=			-lpthread
+LDADD.t_fork+=			-Wl,--export-dynamic
+LDADD.t_fork+=			-Wl,-z,now
 
 LDADD.t_ifunc+=			${${MKRELRO} != "no":?-Wl,-z,relro:}
 LDADD.t_ifunc_now+=		${${MKRELRO} != "no":?-Wl,-z,relro:} -Wl,-z,now
