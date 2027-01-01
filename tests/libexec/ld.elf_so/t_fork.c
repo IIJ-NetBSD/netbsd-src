@@ -1,4 +1,4 @@
-/*	$NetBSD: t_fork.c,v 1.1 2027/01/01 22:07:52 riastradh Exp $	*/
+/*	$NetBSD: t_fork.c,v 1.2 2027/01/01 22:51:09 thorpej Exp $	*/
 
 /*-
  * Copyright (c) 2026 The NetBSD Foundation, Inc.
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__RCSID("$NetBSD: t_fork.c,v 1.1 2027/01/01 22:07:52 riastradh Exp $");
+__RCSID("$NetBSD: t_fork.c,v 1.2 2027/01/01 22:51:09 thorpej Exp $");
 
 #include <sys/event.h>
 #include <sys/ptrace.h>
@@ -311,7 +311,7 @@ fork_check(void (*checkfn)(void))
 
 		FD_ZERO(&rfd);
 		FD_SET(sigchldfd[0], &rfd);
-		if (select(sigchld[0] + 1, &rfd, NULL, NULL, &timeout) != -1)
+		if (select(sigchldfd[0] + 1, &rfd, NULL, NULL, &timeout) != -1)
 			break;
 		error = errno;
 
