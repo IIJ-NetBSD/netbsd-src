@@ -1,18 +1,21 @@
-$NetBSD: README.IPn,v 1.11 2019/01/12 16:44:47 tsutsui Exp $
+$NetBSD: README.IPn,v 1.12 2027/01/01 19:56:10 rumble Exp $
 
 Arch (kernel)	Models				Codename
 -------------	------				--------
-IP2		IRIS 3000
+PM1 (n/a: m68k) IRIS 1000 series
+PM2 (n/a: m68k) IRIS 2000 series
+IP1 (n/a: m68k)	IRIS 2000T series
+IP2 (n/a: m68k)	IRIS 3000 series
+R2300		4D/60
 IP4		4D/50, 4D/70
-IP4.5		4D/60, 4D/80, 4D/85
+IP4.5 (IP4)	4D/80, 4D/85
 IP5		4D/1x0
 IP6		4D/20				Eclipse
+IP7  (IP5)	4D/2x0, 4D/3x0
+IP9  (IP5)	4D/210
 IP10 (IP6)	4D/25				Eclipse
-IP7		4D/2x0
-IP9		4D/210
-IP13 (IP7)	4D/3x0
-IP15 (IP7)	4D/4x0
 IP12		4D/30, 4D/35, Indigo R3K	Magnum (/3x), Hollywood (Indigo)
+IP15 (IP5)	4D/4x0
 IP17		Crimson
 IP19		Challenge L/XL, Onyx		Everest
 IP20		Indigo R4K			Blackjack
@@ -25,8 +28,10 @@ IP27		Origin 200, Origin 2000, Onyx2
 IP28		Power Indigo2 R10K		Pacecar
 IP30		Octane				Speedracer
 IP32		O2				Moosehead
-IP33		SN1 (?)
-IP35		SN1 (?)
+IP34 (IP35) 	Fuel
+IP35		Origin/Onyx 3000
+IP45 (IP35)	Origin/Onyx 300
+IP53 (IP35)	Tezro, Origin 350, Onyx4
 
 Architecture	ABI	Bootstrap Load Address	Kernel Load Address
 ------------	---	----------------------	-------------------
