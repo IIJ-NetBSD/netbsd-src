@@ -1,4 +1,4 @@
-/*	$NetBSD: dmavar.h,v 1.16 2026/12/31 18:24:32 tsutsui Exp $	*/
+/*	$NetBSD: dmavar.h,v 1.17 2027/01/01 11:21:35 tsutsui Exp $	*/
 
 /*-
  * Copyright (c) 1997 The NetBSD Foundation, Inc.
@@ -95,7 +95,6 @@ struct dmaqueue {
 #ifdef _KERNEL
 void	dma_user_register(void *);
 void	dma_user_deregister(void *);
-void	dmainit(void);
 void	dmago(int, char *, int, int);
 void	dmastop(int);
 void	dmafree(struct dmaqueue *);
