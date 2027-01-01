@@ -1,4 +1,4 @@
-/*	$NetBSD: clockreg.h,v 1.11 2011/02/08 20:20:13 rmind Exp $	*/
+/*	$NetBSD: clockreg.h,v 1.12 2027/01/01 09:21:50 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -42,25 +42,27 @@
  * MC6840 PTM registers
  */
 
+#include <hp300/dev/iotypes.h>
+
 struct clkreg {
 	u_char	clk_dummy1;
-	u_char	clk_cr3;
+	vu_char	clk_cr3;
 #define	clk_cr1	clk_cr3
 	u_char	clk_dummy2;
-	u_char	clk_cr2;
+	vu_char	clk_cr2;
 #define	clk_sr	clk_cr2
 	u_char	clk_dummy3;
-	u_char	clk_msb1;
+	vu_char	clk_msb1;
 	u_char	clk_dummy4;
-	u_char	clk_lsb1;
+	vu_char	clk_lsb1;
 	u_char	clk_dummy5;
-	u_char	clk_msb2;
+	vu_char	clk_msb2;
 	u_char	clk_dummy6;
-	u_char	clk_lsb2;
+	vu_char	clk_lsb2;
 	u_char	clk_dummy7;
-	u_char	clk_msb3;
+	vu_char	clk_msb3;
 	u_char	clk_dummy8;
-	u_char	clk_lsb3;
+	vu_char	clk_lsb3;
 };
 
 /* base/offsets for register access (for locore.s) */

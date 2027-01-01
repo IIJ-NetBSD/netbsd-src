@@ -1,4 +1,4 @@
-/*	$NetBSD: clock.c,v 1.43 2026/04/23 02:54:39 thorpej Exp $	*/
+/*	$NetBSD: clock.c,v 1.44 2027/01/01 09:21:50 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 1988 University of Utah.
@@ -47,7 +47,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: clock.c,v 1.43 2026/04/23 02:54:39 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: clock.c,v 1.44 2027/01/01 09:21:50 tsutsui Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -106,12 +106,12 @@ static int statprev;		/* previous value in stat timer */
 void
 hp300_calibrate_delay(void)
 {
-	volatile struct clkreg *clk;
-	volatile u_char csr;
+	struct clkreg *clk;
+	u_char csr;
 	int intvl;
 
 	clkstd[0] = IIOV(0x5F8000);		/* XXX yuck */
-	clk = (volatile struct clkreg *)clkstd[0];
+	clk = (struct clkreg *)clkstd[0];
 
 	/*
 	 * Calibrate delay() using the 4 usec counter.
@@ -189,7 +189,7 @@ hp300_calibrate_delay(void)
 void
 cpu_initclocks(void)
 {
-	volatile struct clkreg *clk;
+	struct clkreg *clk;
 	int intvl, statint, profint, minint;
 	static struct timecounter tc = {
 		.tc_get_timecount = mc6840_counter,
@@ -200,7 +200,7 @@ cpu_initclocks(void)
 	};
 
 	clkstd[0] = IIOV(0x5F8000);		/* XXX grot */
-	clk = (volatile struct clkreg *)clkstd[0];
+	clk = (struct clkreg *)clkstd[0];
 
 	if (COUNTS_PER_SEC % hz) {
 		printf("cannot get %d Hz clock; using 100 Hz\n", hz);
@@ -283,10 +283,10 @@ setstatclockrate(int newhz)
 void
 statintr(struct clockframe *fp)
 {
-	volatile struct clkreg *clk;
+	struct clkreg *clk;
 	int newint, r, var;
 
-	clk = (volatile struct clkreg *)clkstd[0];
+	clk = (struct clkreg *)clkstd[0];
 	var = statvar;
 	do {
 		r = random() & (var - 1);
@@ -311,12 +311,12 @@ statintr(struct clockframe *fp)
 u_int
 mc6840_counter(struct timecounter *tc)
 {
-	volatile struct clkreg *clk;
+	struct clkreg *clk;
 	uint32_t ccounter, count;
 	static uint32_t lastcount;
 	int s;
 
-	clk = (volatile struct clkreg *)clkstd[0];
+	clk = (struct clkreg *)clkstd[0];
 
 	s = splclock();
 	ccounter = clkcounter;
