@@ -1,7 +1,16 @@
-/*	$NetBSD: drm_pciids.h,v 1.5 2023/08/09 09:36:26 andvar Exp $	*/
+/*	$NetBSD: drm_pciids.h,v 1.6 2027/01/01 19:19:01 jmcneill Exp $	*/
 
 /* SPDX-License-Identifier: MIT */
+
+#if defined(__NetBSD__) && defined(__powerpc__)
+#define radeon_ARCH_IDS \
+	{0x1002, 0x9540, 0x12e1, 0xcafe, 0, 0, CHIP_LATTE|RADEON_NEW_MEMMAP|RADEON_IS_PCIE},
+#else
+#define radeon_ARCH_IDS
+#endif
+
 #define radeon_PCI_IDS \
+	radeon_ARCH_IDS \
 	{0x1002, 0x1304, PCI_ANY_ID, PCI_ANY_ID, 0, 0, CHIP_KAVERI|RADEON_IS_MOBILITY|RADEON_NEW_MEMMAP|RADEON_IS_IGP}, \
 	{0x1002, 0x1305, PCI_ANY_ID, PCI_ANY_ID, 0, 0, CHIP_KAVERI|RADEON_NEW_MEMMAP|RADEON_IS_IGP}, \
 	{0x1002, 0x1306, PCI_ANY_ID, PCI_ANY_ID, 0, 0, CHIP_KAVERI|RADEON_IS_MOBILITY|RADEON_NEW_MEMMAP|RADEON_IS_IGP}, \

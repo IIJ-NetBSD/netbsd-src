@@ -1,4 +1,4 @@
-/*	$NetBSD: radeon_asic.h,v 1.3 2021/12/18 23:45:43 riastradh Exp $	*/
+/*	$NetBSD: radeon_asic.h,v 1.4 2027/01/01 19:19:01 jmcneill Exp $	*/
 
 /*
  * Copyright 2008 Advanced Micro Devices, Inc.
@@ -499,6 +499,54 @@ int rv770_dpm_force_performance_level(struct radeon_device *rdev,
 bool rv770_dpm_vblank_too_short(struct radeon_device *rdev);
 u32 rv770_dpm_get_current_sclk(struct radeon_device *rdev);
 u32 rv770_dpm_get_current_mclk(struct radeon_device *rdev);
+
+#ifdef __NetBSD__
+/*
+ * latte
+ */
+int latte_init(struct radeon_device *rdev);
+void latte_fini(struct radeon_device *rdev);
+int latte_suspend(struct radeon_device *rdev);
+int latte_resume(struct radeon_device *rdev);
+int latte_asic_reset(struct radeon_device *rdev, bool hard);
+void latte_gart_tlb_flush(struct radeon_device *rdev);
+uint64_t latte_gart_get_page_entry(uint64_t addr, uint32_t flags);
+void latte_gart_set_page(struct radeon_device *rdev, unsigned i,
+			 uint64_t entry);
+void latte_pm_misc(struct radeon_device *rdev);
+void latte_pm_prepare(struct radeon_device *rdev);
+void latte_pm_finish(struct radeon_device *rdev);
+void latte_pm_init_profile(struct radeon_device *rdev);
+void latte_pm_get_dynpm_state(struct radeon_device *rdev);
+uint32_t latte_get_engine_clock(struct radeon_device *rdev);
+void latte_set_engine_clock(struct radeon_device *rdev, uint32_t eng_clock);
+uint32_t latte_get_memory_clock(struct radeon_device *rdev);
+void latte_set_memory_clock(struct radeon_device *rdev, uint32_t mem_clock);
+void latte_set_clock_gating(struct radeon_device *rdev, int enable);
+int latte_set_uvd_clocks(struct radeon_device *rdev, u32 vclk, u32 dclk);
+/* latte dpm */
+int latte_dpm_init(struct radeon_device *rdev);
+void latte_dpm_setup_asic(struct radeon_device *rdev);
+int latte_dpm_enable(struct radeon_device *rdev);
+int latte_dpm_late_enable(struct radeon_device *rdev);
+void latte_dpm_disable(struct radeon_device *rdev);
+int latte_dpm_pre_set_power_state(struct radeon_device *rdev);
+int latte_dpm_set_power_state(struct radeon_device *rdev);
+void latte_dpm_post_set_power_state(struct radeon_device *rdev);
+void latte_dpm_display_configuration_changed(struct radeon_device *rdev);
+void latte_dpm_fini(struct radeon_device *rdev);
+u32 latte_dpm_get_sclk(struct radeon_device *rdev, bool low);
+u32 latte_dpm_get_mclk(struct radeon_device *rdev, bool low);
+void latte_dpm_print_power_state(struct radeon_device *rdev,
+				 struct radeon_ps *ps);
+void latte_dpm_debugfs_print_current_performance_level(struct radeon_device *rdev,
+						       struct seq_file *m);
+int latte_dpm_force_performance_level(struct radeon_device *rdev,
+				      enum radeon_dpm_forced_level level);
+bool latte_dpm_vblank_too_short(struct radeon_device *rdev);
+u32 latte_dpm_get_current_sclk(struct radeon_device *rdev);
+u32 latte_dpm_get_current_mclk(struct radeon_device *rdev);
+#endif
 
 /*
  * evergreen

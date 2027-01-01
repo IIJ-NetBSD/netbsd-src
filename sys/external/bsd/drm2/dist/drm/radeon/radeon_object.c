@@ -1,4 +1,4 @@
-/*	$NetBSD: radeon_object.c,v 1.8 2021/12/18 23:45:43 riastradh Exp $	*/
+/*	$NetBSD: radeon_object.c,v 1.9 2027/01/01 19:19:01 jmcneill Exp $	*/
 
 /*
  * Copyright 2009 Jerome Glisse.
@@ -33,7 +33,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: radeon_object.c,v 1.8 2021/12/18 23:45:43 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: radeon_object.c,v 1.9 2027/01/01 19:19:01 jmcneill Exp $");
 
 #include <linux/io.h>
 #include <linux/list.h>
@@ -108,6 +108,14 @@ bool radeon_ttm_bo_is_radeon_bo(struct ttm_buffer_object *bo)
 void radeon_ttm_placement_from_domain(struct radeon_bo *rbo, u32 domain)
 {
 	u32 c = 0, i;
+
+#ifdef __NetBSD__
+	if (rbo->rdev->family == CHIP_LATTE &&
+	    (domain & RADEON_GEM_DOMAIN_GTT) != 0) {
+		domain &= ~RADEON_GEM_DOMAIN_GTT;
+		domain |= RADEON_GEM_DOMAIN_VRAM;
+	}
+#endif
 
 	rbo->placement.placement = rbo->placements;
 	rbo->placement.busy_placement = rbo->placements;
@@ -474,7 +482,7 @@ int radeon_bo_init(struct radeon_device *rdev)
 	if (rdev->mc.aper_base)
 		pmap_pv_track(rdev->mc.aper_base, rdev->mc.aper_size);
 #endif
-	DRM_INFO("Detected VRAM RAM=%"PRIx64"M, BAR=%lluM\n",
+	DRM_INFO("Detected VRAM RAM=%"PRIu64"M, BAR=%lluM\n",
 		rdev->mc.mc_vram_size >> 20,
 		(unsigned long long)rdev->mc.aper_size >> 20);
 	DRM_INFO("RAM width %dbits %cDR\n",

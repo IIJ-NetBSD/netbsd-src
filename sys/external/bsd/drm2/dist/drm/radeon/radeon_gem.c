@@ -1,4 +1,4 @@
-/*	$NetBSD: radeon_gem.c,v 1.9 2021/12/18 23:45:43 riastradh Exp $	*/
+/*	$NetBSD: radeon_gem.c,v 1.10 2027/01/01 19:19:01 jmcneill Exp $	*/
 
 /*
  * Copyright 2008 Advanced Micro Devices, Inc.
@@ -29,7 +29,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: radeon_gem.c,v 1.9 2021/12/18 23:45:43 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: radeon_gem.c,v 1.10 2027/01/01 19:19:01 jmcneill Exp $");
 
 #include <linux/pci.h>
 
@@ -329,6 +329,12 @@ int radeon_gem_userptr_ioctl(struct drm_device *dev, void *data,
 		   memory and install a MMU notifier */
 		return -EACCES;
 	}
+
+#ifdef __NetBSD__
+	/* no GTT for Latte */
+	if (rdev->family == CHIP_LATTE)
+		return -EINVAL;
+#endif
 
 	down_read(&rdev->exclusive_lock);
 

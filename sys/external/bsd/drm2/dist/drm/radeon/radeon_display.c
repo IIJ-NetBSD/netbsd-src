@@ -1,4 +1,4 @@
-/*	$NetBSD: radeon_display.c,v 1.12 2021/12/18 23:45:43 riastradh Exp $	*/
+/*	$NetBSD: radeon_display.c,v 1.13 2027/01/01 19:19:01 jmcneill Exp $	*/
 
 /*
  * Copyright 2007-8 Advanced Micro Devices, Inc.
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: radeon_display.c,v 1.12 2021/12/18 23:45:43 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: radeon_display.c,v 1.13 2027/01/01 19:19:01 jmcneill Exp $");
 
 #include <linux/pci.h>
 #include <linux/pm_runtime.h>
@@ -707,6 +707,11 @@ static void radeon_crtc_init(struct drm_device *dev, int index)
 	radeon_crtc->mode_set.num_connectors = 0;
 #endif
 
+#ifdef __NetBSD__
+	if (rdev->family == CHIP_LATTE)
+		latte_init_crtc(dev, radeon_crtc);
+	else
+#endif
 	if (rdev->is_atom_bios && (ASIC_IS_AVIVO(rdev) || radeon_r4xx_atom))
 		radeon_atombios_init_crtc(dev, radeon_crtc);
 	else
@@ -765,6 +770,9 @@ static const char *hpd_names[6] = {
 
 static void radeon_print_display_setup(struct drm_device *dev)
 {
+#ifdef __NetBSD__
+	struct radeon_device *rdev = dev->dev_private;
+#endif
 	struct drm_connector *connector;
 	struct radeon_connector *radeon_connector;
 	struct drm_encoder *encoder;
@@ -797,6 +805,11 @@ static void radeon_print_display_setup(struct drm_device *dev)
 				DRM_INFO("  Clock/Data Router 0x%x/0x%x\n",
 					 radeon_connector->router.cd_mux_control_pin,
 					 radeon_connector->router.cd_mux_state);
+#ifdef __NetBSD__
+		} else if (rdev->family == CHIP_LATTE) {
+			/* DDC not implemented yet on Latte, and we don't want bug reports sent to x.org about it. */
+			DRM_DEBUG("  DDC: no ddc bus\n");
+#endif
 		} else {
 			if (connector->connector_type == DRM_MODE_CONNECTOR_VGA ||
 			    connector->connector_type == DRM_MODE_CONNECTOR_DVII ||
@@ -844,6 +857,11 @@ static bool radeon_setup_enc_conn(struct drm_device *dev)
 	struct radeon_device *rdev = dev->dev_private;
 	bool ret = false;
 
+#ifdef __NetBSD__
+	if (rdev->family == CHIP_LATTE) {
+		ret = latte_setup_enc_conn(dev);
+	} else
+#endif
 	if (rdev->bios) {
 		if (rdev->is_atom_bios) {
 			ret = radeon_get_atom_connector_info_from_supported_devices_table(dev);

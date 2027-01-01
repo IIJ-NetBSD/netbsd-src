@@ -1,4 +1,4 @@
-/*	$NetBSD: radeon_device.c,v 1.14 2021/12/19 12:02:20 riastradh Exp $	*/
+/*	$NetBSD: radeon_device.c,v 1.15 2027/01/01 19:19:01 jmcneill Exp $	*/
 
 /*
  * Copyright 2008 Advanced Micro Devices, Inc.
@@ -29,7 +29,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: radeon_device.c,v 1.14 2021/12/19 12:02:20 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: radeon_device.c,v 1.15 2027/01/01 19:19:01 jmcneill Exp $");
 
 #include <linux/console.h>
 #include <linux/efi.h>
@@ -91,6 +91,9 @@ static const char radeon_family_name[][16] = {
 	"RS880",
 	"RV770",
 	"RV730",
+#ifdef __NetBSD__
+	"LATTE", /* Between RV730 and RV710. */
+#endif
 	"RV710",
 	"RV740",
 	"CEDAR",
@@ -1568,7 +1571,7 @@ int radeon_device_init(struct radeon_device *rdev,
 #endif
 	}
 #ifdef __NetBSD__
-	if (i == DEVICE_COUNT_RESOURCE)
+	if (i == DEVICE_COUNT_RESOURCE && rdev->family != CHIP_LATTE)
 		DRM_ERROR("Unable to find PCI I/O BAR\n");
 #else
 	if (rdev->rio_mem == NULL)

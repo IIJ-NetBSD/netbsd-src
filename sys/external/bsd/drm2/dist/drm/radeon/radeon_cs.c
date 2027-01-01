@@ -1,4 +1,4 @@
-/*	$NetBSD: radeon_cs.c,v 1.6 2021/12/18 23:45:43 riastradh Exp $	*/
+/*	$NetBSD: radeon_cs.c,v 1.7 2027/01/01 19:19:01 jmcneill Exp $	*/
 
 /*
  * Copyright 2008 Jerome Glisse.
@@ -28,7 +28,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: radeon_cs.c,v 1.6 2021/12/18 23:45:43 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: radeon_cs.c,v 1.7 2027/01/01 19:19:01 jmcneill Exp $");
 
 #include <linux/list_sort.h>
 #include <linux/pci.h>
@@ -359,7 +359,13 @@ int radeon_cs_parser_init(struct radeon_cs_parser *p, void *data)
 			continue;
 
 		if (user_chunk.chunk_id == RADEON_CHUNK_ID_IB) {
+#ifdef __NetBSD__
+			if (!p->rdev ||
+			    (!(p->rdev->flags & RADEON_IS_AGP) &&
+			     p->rdev->family != CHIP_LATTE))
+#else
 			if (!p->rdev || !(p->rdev->flags & RADEON_IS_AGP))
+#endif
 				continue;
 		}
 

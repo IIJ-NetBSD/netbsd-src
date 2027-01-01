@@ -1,4 +1,4 @@
-/*	$NetBSD: radeon_asic.c,v 1.5 2021/12/18 23:45:43 riastradh Exp $	*/
+/*	$NetBSD: radeon_asic.c,v 1.6 2027/01/01 19:19:01 jmcneill Exp $	*/
 
 /*
  * Copyright 2008 Advanced Micro Devices, Inc.
@@ -29,7 +29,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: radeon_asic.c,v 1.5 2021/12/18 23:45:43 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: radeon_asic.c,v 1.6 2027/01/01 19:19:01 jmcneill Exp $");
 
 #include <linux/console.h>
 #include <linux/pci.h>
@@ -1318,6 +1318,106 @@ static struct radeon_asic rv770_asic = {
 	},
 };
 
+#ifdef __NetBSD__
+static struct radeon_asic latte_asic = {
+	.init = &latte_init,
+	.fini = &latte_fini,
+	.suspend = &latte_suspend,
+	.resume = &latte_resume,
+	.asic_reset = &latte_asic_reset,
+	.vga_set_state = &r600_vga_set_state,
+	.mmio_hdp_flush = r600_mmio_hdp_flush,
+	.gui_idle = &r600_gui_idle,
+	.mc_wait_for_idle = &r600_mc_wait_for_idle,
+	.get_xclk = &rv770_get_xclk,
+	.get_gpu_clock_counter = &r600_get_gpu_clock_counter,
+	.get_allowed_info_register = r600_get_allowed_info_register,
+	.gart = {
+		.tlb_flush = &latte_gart_tlb_flush,
+		.get_page_entry = &latte_gart_get_page_entry,
+		.set_page = &latte_gart_set_page,
+	},
+	.ring = {
+		[RADEON_RING_TYPE_GFX_INDEX] = &r600_gfx_ring,
+		[R600_RING_TYPE_DMA_INDEX] = &r600_dma_ring,
+		[R600_RING_TYPE_UVD_INDEX] = &rv770_uvd_ring,
+	},
+	.irq = {
+		.set = &r600_irq_set,
+		.process = &r600_irq_process,
+	},
+	.display = {
+		.bandwidth_update = &rv515_bandwidth_update,
+		.get_vblank_counter = &rs600_get_vblank_counter,
+		.wait_for_vblank = &avivo_wait_for_vblank,
+		.set_backlight_level = &atombios_set_backlight_level,
+		.get_backlight_level = &atombios_get_backlight_level,
+	},
+	.copy = {
+		.blit = &r600_copy_cpdma,
+		.blit_ring_index = RADEON_RING_TYPE_GFX_INDEX,
+		.dma = &rv770_copy_dma,
+		.dma_ring_index = R600_RING_TYPE_DMA_INDEX,
+		.copy = &rv770_copy_dma,
+		.copy_ring_index = R600_RING_TYPE_DMA_INDEX,
+	},
+	.surface = {
+		.set_reg = r600_set_surface_reg,
+		.clear_reg = r600_clear_surface_reg,
+	},
+	.hpd = {
+		.init = &r600_hpd_init,
+		.fini = &r600_hpd_fini,
+		.sense = &r600_hpd_sense,
+		.set_polarity = &r600_hpd_set_polarity,
+	},
+	.pm = {
+		.misc = &latte_pm_misc,
+		.prepare = &rs600_pm_prepare,
+		.finish = &rs600_pm_finish,
+		.init_profile = &r600_pm_init_profile,
+		.get_dynpm_state = &r600_pm_get_dynpm_state,
+		.get_engine_clock = &latte_get_engine_clock,
+		.set_engine_clock = &latte_set_engine_clock,
+		.get_memory_clock = &latte_get_memory_clock,
+		.set_memory_clock = &latte_set_memory_clock,
+		.get_pcie_lanes = NULL,
+		.set_pcie_lanes = NULL,
+		.set_clock_gating = &latte_set_clock_gating,
+		.set_uvd_clocks = &r600_set_uvd_clocks,
+		.get_temperature = NULL,
+	},
+#if 0
+	.dpm = {
+		.init = &latte_dpm_init,
+		.setup_asic = &latte_dpm_setup_asic,
+		.enable = &latte_dpm_enable,
+		.late_enable = &latte_dpm_late_enable,
+		.disable = &latte_dpm_disable,
+		.pre_set_power_state = &latte_dpm_pre_set_power_state,
+		.set_power_state = &latte_dpm_set_power_state,
+		.post_set_power_state = &latte_dpm_post_set_power_state,
+		.display_configuration_changed = &latte_dpm_display_configuration_changed,
+		.fini = &latte_dpm_fini,
+		.get_sclk = &latte_dpm_get_sclk,
+		.get_mclk = &latte_dpm_get_mclk,
+		.print_power_state = &latte_dpm_print_power_state,
+#ifdef CONFIG_DEBUG_FS
+		.debugfs_print_current_performance_level = &latte_dpm_debugfs_print_current_performance_level,
+#endif
+		.force_performance_level = &latte_dpm_force_performance_level,
+		.vblank_too_short = &latte_dpm_vblank_too_short,
+		.get_current_sclk = &latte_dpm_get_current_sclk,
+		.get_current_mclk = &latte_dpm_get_current_mclk,
+	},
+#endif
+	.pflip = {
+		.page_flip = &rv770_page_flip,
+		.page_flip_pending = &rv770_page_flip_pending,
+	},
+};
+#endif
+
 static const struct radeon_asic_ring evergreen_gfx_ring = {
 	.ib_execute = &evergreen_ring_ib_execute,
 	.emit_fence = &r600_fence_ring_emit,
@@ -2443,6 +2543,12 @@ int radeon_asic_init(struct radeon_device *rdev)
 		rdev->asic = &rv770_asic;
 		rdev->has_uvd = true;
 		break;
+#ifdef __NetBSD__
+	case CHIP_LATTE:
+		rdev->asic = &latte_asic;
+		rdev->has_uvd = false;
+		break;
+#endif
 	case CHIP_CEDAR:
 	case CHIP_REDWOOD:
 	case CHIP_JUNIPER:

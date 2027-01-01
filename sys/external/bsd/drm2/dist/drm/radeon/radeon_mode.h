@@ -1,4 +1,4 @@
-/*	$NetBSD: radeon_mode.h,v 1.8 2021/12/19 10:38:05 riastradh Exp $	*/
+/*	$NetBSD: radeon_mode.h,v 1.9 2027/01/01 19:19:01 jmcneill Exp $	*/
 
 /*
  * Copyright 2000 ATI Technologies Inc., Markham, Ontario, and
@@ -830,6 +830,9 @@ extern void radeon_compute_pll_avivo(struct radeon_pll *pll,
 				     u32 *post_div_p);
 
 extern void radeon_setup_encoder_clones(struct drm_device *dev);
+
+extern void latte_init_crtc(struct drm_device *dev, struct radeon_crtc *radeon_crtc);
+extern bool latte_setup_enc_conn(struct drm_device *dev);
 
 struct drm_encoder *radeon_encoder_legacy_lvds_add(struct drm_device *dev, int bios_index);
 struct drm_encoder *radeon_encoder_legacy_primary_dac_add(struct drm_device *dev, int bios_index, int with_tv);

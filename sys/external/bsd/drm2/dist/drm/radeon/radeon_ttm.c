@@ -1,4 +1,4 @@
-/*	$NetBSD: radeon_ttm.c,v 1.26 2022/07/20 01:22:38 riastradh Exp $	*/
+/*	$NetBSD: radeon_ttm.c,v 1.27 2027/01/01 19:19:01 jmcneill Exp $	*/
 
 /*
  * Copyright 2009 Jerome Glisse.
@@ -33,7 +33,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: radeon_ttm.c,v 1.26 2022/07/20 01:22:38 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: radeon_ttm.c,v 1.27 2027/01/01 19:19:01 jmcneill Exp $");
 
 #include <linux/dma-mapping.h>
 #include <linux/pagemap.h>
@@ -155,7 +155,11 @@ static void radeon_evict_flags(struct ttm_buffer_object *bo,
 	rbo = container_of(bo, struct radeon_bo, tbo);
 	switch (bo->mem.mem_type) {
 	case TTM_PL_VRAM:
-		if (rbo->rdev->ring[radeon_copy_ring_index(rbo->rdev)].ready == false)
+		if (
+#ifdef __NetBSD__
+		    rbo->rdev->family == CHIP_LATTE ||
+#endif
+		    rbo->rdev->ring[radeon_copy_ring_index(rbo->rdev)].ready == false)
 			radeon_ttm_placement_from_domain(rbo, RADEON_GEM_DOMAIN_CPU);
 		else if (rbo->rdev->mc.visible_vram_size < rbo->rdev->mc.real_vram_size &&
 			 bo->mem.start < (rbo->rdev->mc.visible_vram_size >> PAGE_SHIFT)) {
@@ -389,6 +393,12 @@ static int radeon_bo_move(struct ttm_buffer_object *bo, bool evict,
 		/* use memcpy */
 		goto memcpy;
 	}
+#ifdef __NetBSD__
+	if (rdev->family == CHIP_LATTE) {
+		/* no GTT */
+		goto memcpy;
+	}
+#endif
 
 	if (old_mem->mem_type == TTM_PL_VRAM &&
 	    new_mem->mem_type == TTM_PL_SYSTEM) {

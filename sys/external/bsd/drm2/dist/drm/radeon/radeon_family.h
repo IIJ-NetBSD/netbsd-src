@@ -1,4 +1,4 @@
-/*	$NetBSD: radeon_family.h,v 1.3 2021/12/18 23:45:43 riastradh Exp $	*/
+/*	$NetBSD: radeon_family.h,v 1.4 2027/01/01 19:19:01 jmcneill Exp $	*/
 
 /*
  * Copyright 2008 Advanced Micro Devices, Inc.
@@ -75,6 +75,9 @@ enum radeon_family {
 	CHIP_RS880,
 	CHIP_RV770,
 	CHIP_RV730,
+#ifdef __NetBSD__
+	CHIP_LATTE,
+#endif
 	CHIP_RV710,
 	CHIP_RV740,
 	CHIP_CEDAR,

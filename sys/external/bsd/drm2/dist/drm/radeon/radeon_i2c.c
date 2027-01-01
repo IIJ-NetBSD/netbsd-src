@@ -1,4 +1,4 @@
-/*	$NetBSD: radeon_i2c.c,v 1.8 2021/12/18 23:45:43 riastradh Exp $	*/
+/*	$NetBSD: radeon_i2c.c,v 1.9 2027/01/01 19:19:01 jmcneill Exp $	*/
 
 /*
  * Copyright 2007-8 Advanced Micro Devices, Inc.
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: radeon_i2c.c,v 1.8 2021/12/18 23:45:43 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: radeon_i2c.c,v 1.9 2027/01/01 19:19:01 jmcneill Exp $");
 
 #include <linux/export.h>
 #include <linux/pci.h>
@@ -1001,6 +1001,11 @@ void radeon_i2c_destroy(struct radeon_i2c_chan *i2c)
 /* Add the default buses */
 void radeon_i2c_init(struct radeon_device *rdev)
 {
+#ifdef __NetBSD__
+	if (rdev->family == CHIP_LATTE)
+		return;
+#endif
+
 	if (radeon_hw_i2c)
 		DRM_INFO("hw_i2c forced on, you may experience display detection problems!\n");
 
