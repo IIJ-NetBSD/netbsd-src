@@ -1,4 +1,4 @@
-/*	$NetBSD: ttm_bo_vm.c,v 1.28 2024/06/23 00:49:31 riastradh Exp $	*/
+/*	$NetBSD: ttm_bo_vm.c,v 1.29 2027/01/01 16:37:40 jmcneill Exp $	*/
 
 /*-
  * Copyright (c) 2014 The NetBSD Foundation, Inc.
@@ -60,7 +60,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ttm_bo_vm.c,v 1.28 2024/06/23 00:49:31 riastradh Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ttm_bo_vm.c,v 1.29 2027/01/01 16:37:40 jmcneill Exp $");
 
 #include <sys/types.h>
 
@@ -267,6 +267,7 @@ ttm_bo_uvm_fault_reserved(struct uvm_faultinfo *vmf, vaddr_t vaddr,
 	startpage = (uoffset >> PAGE_SHIFT);
 	for (i = 0; i < npages; i++) {
 		paddr_t paddr;
+		u_int mmapflags = 0;
 
 		if ((flags & PGO_ALLPAGES) == 0 && i != centeridx)
 			continue;
@@ -283,12 +284,10 @@ ttm_bo_uvm_fault_reserved(struct uvm_faultinfo *vmf, vaddr_t vaddr,
 			    vm_prot, 0);
 
 			paddr = pmap_phys_address(cookie);
-#if 0				/* XXX Why no PMAP_* flags added here? */
 			mmapflags = pmap_mmap_flags(cookie);
-#endif
 		}
 		ret = pmap_enter(vmf->orig_map->pmap, vaddr + i*PAGE_SIZE,
-		    paddr, vm_prot, PMAP_CANFAIL | prot);
+		    paddr, vm_prot, PMAP_CANFAIL | prot | mmapflags);
 		if (ret) {
 			/*
 			 * XXX Continue with ret=0 if i != centeridx,
