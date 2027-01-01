@@ -1,4 +1,4 @@
-/*	$NetBSD: ffs_snapshot.c,v 1.158 2026/11/21 18:27:06 hannken Exp $	*/
+/*	$NetBSD: ffs_snapshot.c,v 1.159 2027/01/01 13:46:41 hannken Exp $	*/
 
 /*
  * Copyright 2000 Marshall Kirk McKusick. All Rights Reserved.
@@ -38,7 +38,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: ffs_snapshot.c,v 1.158 2026/11/21 18:27:06 hannken Exp $");
+__KERNEL_RCSID(0, "$NetBSD: ffs_snapshot.c,v 1.159 2027/01/01 13:46:41 hannken Exp $");
 
 #if defined(_KERNEL_OPT)
 #include "opt_ffs.h"
@@ -1171,14 +1171,17 @@ indiracct(struct vnode *snapvp, struct vnode *cancelvp, int level,
 	 * We have to expand bread here since it will deadlock looking
 	 * up the block number for any blocks that are not in the cache.
 	 */
-	error = ffs_getblk(cancelvp, lbn, FFS_FSBTODB(fs, blkno), fs->fs_bsize,
-	    false, &bp);
-	if (error)
-		return error;
-	if ((bp->b_oflags & (BO_DONE | BO_DELWRI)) == 0 && (error =
-	    rwfsblk(bp->b_vp, B_READ, bp->b_data, ffs_fragstoblks(fs, blkno)))) {
-		brelse(bp, 0);
-		return (error);
+	bp = getblk(cancelvp, lbn, fs->fs_bsize, 0, 0);
+	bp->b_blkno = FFS_FSBTODB(fs, blkno);
+	if ((bp->b_oflags & (BO_DONE | BO_DELWRI)) == 0) {
+		bp->b_flags |= B_READ;
+		error = rwfsblk(bp->b_vp, B_READ,
+		    bp->b_data, ffs_fragstoblks(fs, blkno));
+		if (error) {
+			brelse(bp, 0);
+			return error;
+		}
+		bp->b_oflags |= BO_DONE;
 	}
 	/*
 	 * Account for the block pointers in this indirect block.
