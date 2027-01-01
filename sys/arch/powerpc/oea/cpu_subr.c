@@ -1,4 +1,4 @@
-/*	$NetBSD: cpu_subr.c,v 1.112 2026/01/09 22:54:33 jmcneill Exp $	*/
+/*	$NetBSD: cpu_subr.c,v 1.113 2027/01/01 16:03:29 jmcneill Exp $	*/
 
 /*-
  * Copyright (c) 2001 Matt Thomas.
@@ -34,7 +34,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: cpu_subr.c,v 1.112 2026/01/09 22:54:33 jmcneill Exp $");
+__KERNEL_RCSID(0, "$NetBSD: cpu_subr.c,v 1.113 2027/01/01 16:03:29 jmcneill Exp $");
 
 #include "sysmon_envsys.h"
 
@@ -739,7 +739,7 @@ cpu_setup(device_t self, struct cpu_info *ci)
 	case IBMESPRESSO:
 		hid0 |= HID0_DBP;
 		hid0 |= HID0_IFEM | HID0_ABE;
-		hid0 |= HID0_BTIC | HID0_BHT | HID0_NHR;
+		hid0 |= HID0_BTIC | HID0_SGE | HID0_BHT | HID0_NHR;
 		break;
 
 	case MPC7400:
