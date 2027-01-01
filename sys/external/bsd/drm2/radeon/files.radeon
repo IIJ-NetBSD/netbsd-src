@@ -1,4 +1,4 @@
-#	$NetBSD: files.radeon,v 1.41 2026/02/08 16:50:40 jmcneill Exp $
+#	$NetBSD: files.radeon,v 1.42 2027/01/01 21:10:15 kre Exp $
 
 version	20180827
 
@@ -96,6 +96,8 @@ file	external/bsd/drm2/dist/drm/radeon/radeon_irq_kms.c	radeon
 file	external/bsd/drm2/dist/drm/radeon/radeon_kms.c	radeon
 file	external/bsd/drm2/dist/drm/radeon/radeon_kv_dpm.c	radeon
 file	external/bsd/drm2/dist/drm/radeon/radeon_kv_smc.c	radeon
+file	external/bsd/drm2/dist/drm/radeon/radeon_latte.c	radeon
+file	external/bsd/drm2/dist/drm/radeon/radeon_latte_display.c	radeon
 file	external/bsd/drm2/dist/drm/radeon/radeon_legacy_crtc.c	radeon
 file	external/bsd/drm2/dist/drm/radeon/radeon_legacy_encoders.c	radeon
 file	external/bsd/drm2/dist/drm/radeon/radeon_legacy_tv.c	radeon
