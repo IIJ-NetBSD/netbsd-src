@@ -1,4 +1,4 @@
-/*	$NetBSD: scsi.c,v 1.13 2024/05/09 15:11:11 tsutsui Exp $	*/
+/*	$NetBSD: scsi.c,v 1.14 2027/01/01 10:07:40 tsutsui Exp $	*/
 
 /*
  * This is reported to fix some odd failures when disklabeling
@@ -61,11 +61,11 @@
 #include <hp300/stand/common/samachdep.h>
 
 static void scsireset(int);
-static int issue_select(volatile struct scsidevice *, uint8_t, uint8_t);
-static int wait_for_select(volatile struct scsidevice *hd);
-static int ixfer_start(volatile struct scsidevice *, int, uint8_t, int);
-static int ixfer_out(volatile struct scsidevice *, int, uint8_t *);
-static int ixfer_in(volatile struct scsidevice *hd, int, uint8_t *);
+static int issue_select(struct scsidevice *, uint8_t, uint8_t);
+static int wait_for_select(struct scsidevice *hd);
+static int ixfer_start(struct scsidevice *, int, uint8_t, int);
+static int ixfer_out(struct scsidevice *, int, uint8_t *);
+static int ixfer_in(struct scsidevice *hd, int, uint8_t *);
 static int scsiicmd(struct scsi_softc *, int, uint8_t *, int, uint8_t *, int,
     uint8_t);
 
@@ -118,7 +118,7 @@ scsialive(int unit)
 static void
 scsireset(int unit)
 {
-	volatile struct scsidevice *hd;
+	struct scsidevice *hd;
 	struct scsi_softc *hs;
 	u_int i;
 
@@ -160,7 +160,7 @@ scsireset(int unit)
 
 
 void
-scsiabort(struct scsi_softc *hs, volatile struct scsidevice *hd)
+scsiabort(struct scsi_softc *hs, struct scsidevice *hd)
 {
 
 	printf("scsi%d error: scsiabort\n", hs - scsi_softc);
@@ -170,7 +170,7 @@ scsiabort(struct scsi_softc *hs, volatile struct scsidevice *hd)
 }
 
 static int
-issue_select(volatile struct scsidevice *hd, uint8_t target, uint8_t our_addr)
+issue_select(struct scsidevice *hd, uint8_t target, uint8_t our_addr)
 {
 
 	if (hd->scsi_ssts & (SSTS_INITIATOR|SSTS_TARGET|SSTS_BUSY))
@@ -191,7 +191,7 @@ issue_select(volatile struct scsidevice *hd, uint8_t target, uint8_t our_addr)
 }
 
 static int
-wait_for_select(volatile struct scsidevice *hd)
+wait_for_select(struct scsidevice *hd)
 {
 	int wait;
 	uint8_t ints;
@@ -207,7 +207,7 @@ wait_for_select(volatile struct scsidevice *hd)
 }
 
 static int
-ixfer_start(volatile struct scsidevice *hd, int len, uint8_t phase, int wait)
+ixfer_start(struct scsidevice *hd, int len, uint8_t phase, int wait)
 {
 
 	hd->scsi_tch = len >> 16;
@@ -227,7 +227,7 @@ ixfer_start(volatile struct scsidevice *hd, int len, uint8_t phase, int wait)
 }
 
 static int
-ixfer_out(volatile struct scsidevice *hd, int len, uint8_t *buf)
+ixfer_out(struct scsidevice *hd, int len, uint8_t *buf)
 {
 	int wait = scsi_data_wait;
 
@@ -243,7 +243,7 @@ ixfer_out(volatile struct scsidevice *hd, int len, uint8_t *buf)
 }
 
 static int
-ixfer_in(volatile struct scsidevice *hd, int len, uint8_t *buf)
+ixfer_in(struct scsidevice *hd, int len, uint8_t *buf)
 {
 	int wait = scsi_data_wait;
 
@@ -267,7 +267,7 @@ static int
 scsiicmd(struct scsi_softc *hs, int target, uint8_t *cbuf, int clen,
     uint8_t *buf, int len, uint8_t xferphase)
 {
-	volatile struct scsidevice *hd = (void *)hs->sc_addr;
+	struct scsidevice *hd = (void *)hs->sc_addr;
 	uint8_t phase, ints;
 	int wait;
 

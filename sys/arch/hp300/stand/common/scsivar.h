@@ -1,4 +1,4 @@
-/*	$NetBSD: scsivar.h,v 1.5 2024/05/09 15:11:11 tsutsui Exp $	*/
+/*	$NetBSD: scsivar.h,v 1.6 2027/01/01 10:07:40 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 1982, 1990, 1993
@@ -48,7 +48,7 @@ extern	struct scsi_softc scsi_softc[];
 
 void scsiinit(void);
 int scsialive(int);
-void scsiabort(struct scsi_softc *, volatile struct scsidevice *);
+void scsiabort(struct scsi_softc *, struct scsidevice *);
 int scsi_test_unit_rdy(int, int);
 int scsi_request_sense(int, int, u_char *, unsigned int);
 int scsi_read_capacity(int, int, u_char *, unsigned int);

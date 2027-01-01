@@ -1,4 +1,4 @@
-/*	$NetBSD: scsireg.h,v 1.6 2024/05/09 15:11:11 tsutsui Exp $	*/
+/*	$NetBSD: scsireg.h,v 1.7 2027/01/01 10:07:40 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 1990, 1993
@@ -39,13 +39,16 @@
  */
 
 #include <sys/ioccom.h>
+#include <hp300/dev/iotypes.h>
 
 struct scsidevice {
-	u_char	p0,  scsi_id;
+	u_char	p0;
+	vu_char	scsi_id;
 #define			ID_MASK		0x1f
 #define			SCSI_ID		0x07
 #define			ID_WORD_DMA	0x20
-	u_char	p2,  scsi_csr;
+	u_char	p2;
+	vu_char	scsi_csr;
 #define			CSR_IE		0x80
 #define			CSR_IR		0x40
 #define			SCSI_IPL(csr)	((((csr)>>4)&3)+3)
@@ -53,21 +56,25 @@ struct scsidevice {
 #define			CSR_DMAIN	0x04
 #define			CSR_DE1		0x02
 #define			CSR_DE0		0x01
-	u_char	p4,  scsi_wrap;
+	u_char	p4;
+	vu_char	scsi_wrap;
 #define			WRAP_REQ	0x80
 #define			WRAP_ACK	0x40
 #define			WRAP_BSY	0x08
 #define			WRAP_MSG	0x04
 #define			WRAP_CD		0x02
 #define			WRAP_IO		0x01
-	u_char	p6,  scsi_hconf;
+	u_char	p6;
+	vu_char	scsi_hconf;
 #define			HCONF_TP	0x80
 #define			SCSI_SYNC_XFER(hconf) (((hconf)>>5)&3)
 #define			HCONF_SD	0x10
 #define			HCONF_PARITY	0x08
 	u_char	p8[24];
-	u_char	p32, scsi_bdid;
-	u_char	p34, scsi_sctl;
+	u_char	p32;
+	vu_char	scsi_bdid;
+	u_char	p34;
+	vu_char	scsi_sctl;
 #define			SCTL_DISABLE	0x80
 #define			SCTL_CTRLRST	0x40
 #define			SCTL_DIAG	0x20
@@ -76,7 +83,8 @@ struct scsidevice {
 #define			SCTL_SEL_ENAB	0x04
 #define			SCTL_RESEL_ENAB	0x02
 #define			SCTL_INTR_ENAB	0x01
-	u_char	p36, scsi_scmd;
+	u_char	p36;
+	vu_char	scsi_scmd;
 #define			SCMD_RST	0x10
 #define			SCMD_ICPT_XFR	0x08
 #define			SCMD_PROG_XFR	0x04
@@ -91,9 +99,11 @@ struct scsidevice {
 #define			SCMD_XFR_PAUSE	0xa0
 #define			SCMD_RST_ACK	0xc0
 #define			SCMD_SET_ACK	0xe0
-	u_char	p38, scsi_tmod;
+	u_char	p38;
+	vu_char	scsi_tmod;
 #define			TMOD_SYNC	0x80
-	u_char	p40, scsi_ints;
+	u_char	p40;
+	vu_char	scsi_ints;
 #define			INTS_SEL	0x80
 #define			INTS_RESEL	0x40
 #define			INTS_DISCON	0x20
@@ -102,13 +112,15 @@ struct scsidevice {
 #define			INTS_TIMEOUT	0x04
 #define			INTS_HARD_ERR	0x02
 #define			INTS_RST	0x01
-	u_char	p42, scsi_psns;
+	u_char	p42;
+	vu_char	scsi_psns;
 #define			PSNS_REQ	0x80
 #define			PSNS_ACK	0x40
 #define			PSNS_ATN	0x20
 #define			PSNS_SEL	0x10
 #define			PSNS_BSY	0x08
-	u_char	p44, scsi_ssts;
+	u_char	p44;
+	vu_char	scsi_ssts;
 #define			SSTS_INITIATOR	0x80
 #define			SSTS_TARGET	0x40
 #define			SSTS_BUSY	0x20
@@ -118,22 +130,31 @@ struct scsidevice {
 #define			SSTS_TCZERO	0x04
 #define			SSTS_DREG_FULL	0x02
 #define			SSTS_DREG_EMPTY	0x01
-	u_char	p46, scsi_serr;
+	u_char	p46;
+	vu_char	scsi_serr;
 #define			SERR_SCSI_PAR	0x80
 #define			SERR_SPC_PAR	0x40
 #define			SERR_TC_PAR	0x08
 #define			SERR_PHASE_ERR	0x04
 #define			SERR_SHORT_XFR	0x02
 #define			SERR_OFFSET	0x01
-	u_char	p48, scsi_pctl;
+	u_char	p48;
+	vu_char	scsi_pctl;
 #define			PCTL_BFINT_ENAB	0x80
-	u_char	p50, scsi_mbc;
-	u_char	p52, scsi_dreg;
-	u_char	p54, scsi_temp;
-	u_char	p56, scsi_tch;
-	u_char	p58, scsi_tcm;
-	u_char	p60, scsi_tcl;
-	u_char	p62, scsi_exbf;
+	u_char	p50;
+	vu_char	scsi_mbc;
+	u_char	p52;
+	vu_char	scsi_dreg;
+	u_char	p54;
+	vu_char	scsi_temp;
+	u_char	p56;
+	vu_char	scsi_tch;
+	u_char	p58;
+	vu_char	scsi_tcm;
+	u_char	p60;
+	vu_char	scsi_tcl;
+	u_char	p62;
+	vu_char	scsi_exbf;
 };
 
 /* psns/pctl phase lines as bits */
