@@ -1,4 +1,4 @@
-#      $NetBSD: bsd.own.mk,v 1.1495 2026/12/26 15:28:58 riastradh Exp $
+#      $NetBSD: bsd.own.mk,v 1.1496 2027/01/01 19:04:28 jmcneill Exp $
 
 # This needs to be before bsd.init.mk
 .if defined(BSD_MK_COMPAT_FILE)
@@ -1552,6 +1552,7 @@ EXTERNAL_MESALIB_DIR?=	MesaLib
 MKLLVMRT.aarch64=	yes
 MKLLVMRT.amd64=		yes
 MKLLVMRT.i386=		yes
+MKLLVMRT.evbppc=	yes
 .endif
 
 # Just-in-time compiler for bpf, npf acceleration

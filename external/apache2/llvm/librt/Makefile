@@ -1,10 +1,10 @@
-#	$NetBSD: Makefile,v 1.5 2023/07/15 21:14:01 rjs Exp $
+#	$NetBSD: Makefile,v 1.6 2027/01/01 19:04:28 jmcneill Exp $
 
 .include <bsd.own.mk>
 
 BUILD_RADEON=0
 .if ${MACHINE_ARCH} == "i386" || ${MACHINE_ARCH} == "x86_64" || \
-    ${MACHINE} == "evbarm"
+    ${MACHINE} == "evbarm" || ${MACHINE} == "evbppc"
 BUILD_RADEON=1
 .endif
 

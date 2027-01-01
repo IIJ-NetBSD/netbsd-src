@@ -1,4 +1,4 @@
-#	$NetBSD: Makefile,v 1.62 2025/09/19 22:08:30 mrg Exp $
+#	$NetBSD: Makefile,v 1.63 2027/01/01 19:04:28 jmcneill Exp $
 
 # build libraries for xorg
 
@@ -14,6 +14,9 @@ SUBDIR+=libdrm_intel
 .endif
 .if ${MACHINE_ARCH} == "i386" || ${MACHINE_ARCH} == "x86_64" || ${MACHINE} == "evbarm"
 SUBDIR+=libdrm_amdgpu libdrm_nouveau
+.endif
+.if ${MACHINE} == "evbppc"
+SUBDIR+=libdrm_amdgpu
 .endif
 SUBDIR+=libdrm_radeon pixman
 .if !defined(MLIBDIR)

@@ -1,4 +1,4 @@
-#	$NetBSD: md.evbppc,v 1.13 2026/02/12 04:26:12 kre Exp $
+#	$NetBSD: md.evbppc,v 1.14 2027/01/01 19:04:29 jmcneill Exp $
 #
 ./usr/X11R7/bin/X					xserver-xorg-server-bin	xorg
 ./usr/X11R7/bin/Xorg					xserver-xorg-server-bin	xorg
@@ -6,6 +6,8 @@
 ./usr/X11R7/lib/X11/doc/README.modes			xserver-xorg-server-lib	xorg
 ./usr/X11R7/lib/modules/dri/mesa_dri_drivers.so		xserver-dri-drivers	xorg
 ./usr/X11R7/lib/modules/dri/mesa_dri_drivers.so.0	xserver-dri-drivers	xorg
+./usr/X11R7/lib/modules/dri/r600_dri.so			xserver-xf86-video-radeon-drivers	xorg,llvmrt
+./usr/X11R7/lib/modules/dri/r600_dri.so.0		xserver-xf86-video-radeon-drivers	xorg,llvmrt
 ./usr/X11R7/lib/modules/drivers/kbd_drv.so		xserver-xf86-input-keyboard-drivers	xorg
 ./usr/X11R7/lib/modules/drivers/kbd_drv.so.2		xserver-xf86-input-keyboard-drivers	xorg
 ./usr/X11R7/lib/modules/drivers/modesetting_drv.so	xserver-modesetting-drivers	xorg
@@ -80,3 +82,4 @@
 ./usr/X11R7/man/man5/xorg.conf.5			xserver-xorg-server-man	.man,xorg
 ./usr/X11R7/man/man5/xorg.conf.d.5			xserver-xorg-server-man	.man,xorg
 ./usr/X11R7/share/aclocal/xorg-server.m4		xserver-xorg-server-share	xorg
+./usr/X11R7/share/libdrm/amdgpu.ids			xserver-xf86-video-ati-drivers	xorg

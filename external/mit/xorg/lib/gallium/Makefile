@@ -1,4 +1,4 @@
-# $NetBSD: Makefile,v 1.65 2026/10/21 22:22:46 mrg Exp $
+# $NetBSD: Makefile,v 1.66 2027/01/01 19:04:28 jmcneill Exp $
 
 # Link the gallium mega driver.
 
@@ -127,6 +127,11 @@ BUILD_RADEON=1
 . endif
 BUILD_VDPAU=1
 .endif
+.if ${MACHINE} == "evbppc"
+. if ${MKLLVMRT} != "no"
+BUILD_RADEON=1
+. endif
+.endif
 
 .if ${MACHINE_ARCH} == "i386" || \
     ${MACHINE_ARCH} == "x86_64" || \
@@ -143,7 +148,11 @@ BUILD_LLVMPIPE=1
 
 DRIVERS=		kms_swrast swrast
 .if ${BUILD_RADEON} == 1
+. if ${MACHINE} == "evbppc"
+DRIVERS+=		r600
+. else
 DRIVERS+=		r600 r300 radeonsi
+. endif
 GALLIUM_SUBDIRS+=	${GALLIUM_SUBDIRS_ATI}
 .endif
 .if ${BUILD_NOUVEAU} == 1
@@ -1311,9 +1320,11 @@ LLVMRT_LIBS+=	\
 .endif  # ${BUILD_LLVM_PIPE} == 1 || ${BUILD_RADEON} == 1
 
 LDFLAGS+=	-Wl,--version-script=${X11SRCDIR.Mesa}/src/gallium/targets/dri/dri.sym
-.if ${MACHINE_ARCH} == "i386" || ${MACHINE_ARCH} == "x86_64" || ${MACHINE_CPU} == "aarch64"
+.if ${MACHINE_ARCH} == "i386" || ${MACHINE_ARCH} == "x86_64" || ${MACHINE_CPU} == "aarch64" || \
+    ${MACHINE_ARCH} == "powerpc"
 LDFLAGS+=	-Wl,-z,defs
 .endif
+LDFLAGS+=	-Wl,--gc-sections
 
 ##  build mesagallium parts
 MESA_SRC_MODULES=  main math vbo state_tracker program asm_s

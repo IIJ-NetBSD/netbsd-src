@@ -1,0 +1,5 @@
+# $NetBSD: md.evbppc,v 1.1 2027/01/01 19:04:28 jmcneill Exp $
+#
+./usr/X11R7/lib/libdrm_amdgpu.so		xbase-libdrm_amdgpu-lib		xorg,compatx11file
+./usr/X11R7/lib/libdrm_amdgpu.so.1		xbase-libdrm_amdgpu-lib		xorg,compatx11file
+./usr/X11R7/lib/libdrm_amdgpu.so.1.4		xbase-libdrm_amdgpu-lib		xorg,compatx11file
