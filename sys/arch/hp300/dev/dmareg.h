@@ -1,4 +1,4 @@
-/*	$NetBSD: dmareg.h,v 1.17 2014/03/24 19:42:58 christos Exp $	*/
+/*	$NetBSD: dmareg.h,v 1.18 2027/01/01 10:55:43 tsutsui Exp $	*/
 
 /*
  * Copyright (c) 1982, 1990, 1993
@@ -31,7 +31,6 @@
  *	@(#)dmareg.h	8.1 (Berkeley) 6/10/93
  */
 
-#include <hp300/dev/iotypes.h>		/* XXX */
 #include <machine/hp300spu.h>
 
 /*
@@ -42,28 +41,28 @@
  */
 
 struct	dmaBdevice {
-	v_char		*dmaB_addr;
-	vu_short	dmaB_count;
-	vu_short	dmaB_cmd;
-#define	dmaB_stat	dmaB_cmd
+	volatile uint32_t	dmaB_addr;
+	volatile uint16_t	dmaB_count;
+	volatile uint16_t	dmaB_cmd;
+#define	dmaB_stat		dmaB_cmd
 };
 
 struct	dmadevice {
-	v_char		*dma_addr;
-	vu_int		dma_count;
-	vu_short	dma_cmd;
-	vu_short	dma_stat;
+	volatile uint32_t	dma_addr;
+	volatile uint32_t	dma_count;
+	volatile uint16_t	dma_cmd;
+	volatile uint16_t	dma_stat;
 };
 
 struct	dmareg {
 	struct dmaBdevice dma_Bchan0;
 	struct dmaBdevice dma_Bchan1;
-/* the rest are 98620C specific */
-	v_char		  dma_id[4];
-	vu_char		  dma_cr;
-	char		  dma_pad1[0xEB];
+	/* the rest are 98620C specific */
+	volatile uint8_t  dma_id[4];
+	volatile uint8_t  dma_cr;
+	uint8_t		  dma_pad1[0xEB];
 	struct dmadevice  dma_chan0;
-	char		  dma_pad2[0xF4];
+	uint8_t		  dma_pad2[0xF4];
 	struct dmadevice  dma_chan1;
 };
 
@@ -105,12 +104,8 @@ struct	dmareg {
  *		look at the 98620C status to get the extended bits.
  * DMA_ARM:	Load address, count and kick-off DMA.
  */
-#define	DMA_CLEAR(dc) do {					\
-		v_int dmaclr;					\
-		dmaclr = (int)dc->dm_Bhwaddr->dmaB_addr;	\
-		__USE(dmaclr);					\
-	} while (/*CONSTCOND*/0);
-#define	DMA_STAT(dc)	dc->dm_Bhwaddr->dmaB_stat
+#define	DMA_CLEAR(dc)	((void)(dc)->dm_Bhwaddr->dmaB_addr)
+#define	DMA_STAT(dc)	(dc)->dm_Bhwaddr->dmaB_stat
 
 #if defined(HP320)
 #define	DMA_ARM(sc, dc)	\

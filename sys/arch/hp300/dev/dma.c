@@ -1,4 +1,4 @@
-/*	$NetBSD: dma.c,v 1.51 2026/12/31 18:24:32 tsutsui Exp $	*/
+/*	$NetBSD: dma.c,v 1.52 2027/01/01 10:55:43 tsutsui Exp $	*/
 
 /*-
  * Copyright (c) 1996, 1997 The NetBSD Foundation, Inc.
@@ -67,7 +67,7 @@
 #include "opt_m68k_arch.h"
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: dma.c,v 1.51 2026/12/31 18:24:32 tsutsui Exp $");
+__KERNEL_RCSID(0, "$NetBSD: dma.c,v 1.52 2027/01/01 10:55:43 tsutsui Exp $");
 
 #define	_M68K_INTR_PRIVATE
 
@@ -101,7 +101,7 @@ __KERNEL_RCSID(0, "$NetBSD: dma.c,v 1.51 2026/12/31 18:24:32 tsutsui Exp $");
 
 struct dma_chain {
 	int	dc_count;
-	char	*dc_addr;
+	paddr_t	dc_addr;
 };
 
 struct dma_channel {
@@ -221,7 +221,7 @@ dmaattach(device_t parent, device_t self, void *aux)
 		panic("%s: DMA card requires hp320 support", __func__);
 #endif
 	} else
-		rev = dma->dma_id[2];
+		rev = (char)dma->dma_id[2];
 
 	sc->sc_type = (rev == 'B') ? DMA_B : DMA_C;
 
@@ -460,7 +460,7 @@ dmago(int unit, char *addr, int count, int flags)
 {
 	struct dma_softc *sc = dma_softc;
 	struct dma_channel *dc = &sc->sc_chan[unit];
-	char *dmaend = NULL;
+	paddr_t dmaend = 0;
 	int seg, tcount;
 
 	if (count > MAXPHYS)
@@ -486,13 +486,13 @@ dmago(int unit, char *addr, int count, int flags)
 	 * Build the DMA chain
 	 */
 	for (seg = 0; count > 0; seg++) {
-		dc->dm_chain[seg].dc_addr = (char *) kvtop(addr);
+		dc->dm_chain[seg].dc_addr = kvtop(addr);
 #if defined(M68040)
 		/*
 		 * Push back dirty cache lines
 		 */
 		if (cputype == CPU_68040)
-			DCFP((paddr_t)dc->dm_chain[seg].dc_addr);
+			DCFP(dc->dm_chain[seg].dc_addr);
 #endif
 		if (count < (tcount = PAGE_SIZE - ((int)addr & PGOFSET)))
 			tcount = count;
@@ -588,7 +588,7 @@ dmago(int unit, char *addr, int count, int flags)
 			printf("dmago: cmd %x, flags %x\n",
 			    dc->dm_cmd, dc->dm_flags);
 			for (seg = 0; seg <= dc->dm_last; seg++)
-				printf("  %d: %d@%p\n", seg,
+				printf("  %d: %d@0x%" PRIxPADDR "\n", seg,
 				    dc->dm_chain[seg].dc_count,
 				    dc->dm_chain[seg].dc_addr);
 		}
