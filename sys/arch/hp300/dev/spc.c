@@ -1,4 +1,4 @@
-/* $NetBSD: spc.c,v 1.10 2026/12/31 18:24:32 tsutsui Exp $ */
+/* $NetBSD: spc.c,v 1.11 2027/01/01 11:01:48 tsutsui Exp $ */
 
 /*-
  * Copyright (c) 2003 Izumi Tsutsui.  All rights reserved.
@@ -29,7 +29,7 @@
 
 #include <sys/cdefs.h>			/* RCS ID & Copyright macro defns */
 
-__KERNEL_RCSID(0, "$NetBSD: spc.c,v 1.10 2026/12/31 18:24:32 tsutsui Exp $");
+__KERNEL_RCSID(0, "$NetBSD: spc.c,v 1.11 2027/01/01 11:01:48 tsutsui Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -53,7 +53,6 @@ __KERNEL_RCSID(0, "$NetBSD: spc.c,v 1.10 2026/12/31 18:24:32 tsutsui Exp $");
 #include <dev/ic/mb89352var.h>
 
 #include <hp300/dev/hp98265reg.h>
-#include <hp300/dev/dmareg.h>
 #include <hp300/dev/dmavar.h>
 
 #ifdef USELEDS
