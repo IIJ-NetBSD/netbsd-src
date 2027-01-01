@@ -1,4 +1,4 @@
-#	$NetBSD: files.nintendo,v 1.1 2026/01/09 22:54:27 jmcneill Exp $
+#	$NetBSD: files.nintendo,v 1.2 2027/01/01 16:36:18 jmcneill Exp $
 #
 #
 maxpartitions 16
@@ -39,6 +39,11 @@ file	arch/evbppc/nintendo/mainbus.c		mainbus
 device	cpu
 attach	cpu at mainbus
 file	arch/evbppc/nintendo/cpu.c		cpu
+
+include "dev/i2o/files.i2o"
+include "dev/pci/files.pci"
+include "dev/pci/files.agp"
+file	arch/powerpc/pci/pci_machdep_common.c	pci
 
 #
 # Platform devices

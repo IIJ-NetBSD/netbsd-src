@@ -1,4 +1,4 @@
-/*	$NetBSD: autoconf.c,v 1.2 2026/12/07 10:40:17 jmcneill Exp $	*/
+/*	$NetBSD: autoconf.c,v 1.3 2027/01/01 16:36:18 jmcneill Exp $	*/
 
 /*-
  * Copyright (c) 1990 The Regents of the University of California.
@@ -44,7 +44,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: autoconf.c,v 1.2 2026/12/07 10:40:17 jmcneill Exp $");
+__KERNEL_RCSID(0, "$NetBSD: autoconf.c,v 1.3 2027/01/01 16:36:18 jmcneill Exp $");
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -104,15 +104,19 @@ findroot(void)
 void
 device_register(device_t dev, void *aux)
 {
+	prop_dictionary_t dict = device_properties(dev);
+
 	if (bootspec != NULL && strcmp(device_xname(dev), bootspec) == 0) {
 		booted_device = dev;
 		booted_partition = 0;
 	}
 
 	if (wiiu_plat && device_is_a(dev, "bwfm")) {
-		prop_dictionary_t dict = device_properties(dev);
-
 		prop_dictionary_set_string(dict, "model", "nintendo,wiiu");
+	}
+
+	if (wiiu_plat && device_is_a(dev, "radeon")) {
+		prop_dictionary_set_bool(dict, "is_console", true);
 	}
 }
 

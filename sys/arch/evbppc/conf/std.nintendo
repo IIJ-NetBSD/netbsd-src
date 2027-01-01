@@ -1,4 +1,4 @@
-#	$NetBSD: std.nintendo,v 1.1 2026/01/09 22:54:28 jmcneill Exp $
+#	$NetBSD: std.nintendo,v 1.2 2027/01/01 16:36:18 jmcneill Exp $
 #
 # standard, required NetBSD/nintendo 'options'
 
@@ -24,5 +24,6 @@ makeoptions 	EXTRA_LINKFLAGS="-q"
 makeoptions	BOARDTYPE="nintendo"
 
 options 	PPC_INTR_IMPL="<powerpc/intr.h>"
+options 	PPC_PCI_MACHDEP_IMPL="<powerpc/pci_machdep.h>"
 
 include		"arch/evbppc/conf/files.nintendo"

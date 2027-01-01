@@ -1,4 +1,4 @@
-/* $NetBSD: mainbus.c,v 1.2 2026/02/01 12:09:40 jmcneill Exp $ */
+/* $NetBSD: mainbus.c,v 1.3 2027/01/01 16:36:18 jmcneill Exp $ */
 
 /*
  * Copyright (c) 2002, 2024 The NetBSD Foundation, Inc.
@@ -29,8 +29,11 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+#include "opt_nintendo.h"
+#include "pci.h"
+
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: mainbus.c,v 1.2 2026/02/01 12:09:40 jmcneill Exp $");
+__KERNEL_RCSID(0, "$NetBSD: mainbus.c,v 1.3 2027/01/01 16:36:18 jmcneill Exp $");
 
 #include <sys/param.h>
 #include <sys/device.h>
@@ -46,6 +49,8 @@ __KERNEL_RCSID(0, "$NetBSD: mainbus.c,v 1.2 2026/02/01 12:09:40 jmcneill Exp $")
 
 extern struct powerpc_bus_space wii_mem_tag;
 extern struct powerpc_bus_dma_tag wii_bus_dma_tag;
+
+static bool opt_nomodeset;
 
 int	mainbus_match(device_t, cfdata_t, void *);
 void	mainbus_attach(device_t, device_t, void *);
@@ -76,6 +81,28 @@ mainbus_print(void *aux, const char *pnp)
 	return UNCONF;
 }
 
+static void
+mainbus_parse_cmdline(void)
+{
+        extern char wii_cmdline[];
+        const char *cmdline = wii_cmdline;
+
+#if NPCI > 0
+	opt_nomodeset = !wiiu_native;
+#else
+	opt_nomodeset = true;
+#endif
+
+        while (*cmdline != '\0') {
+                if (wiiu_native && strcmp(cmdline, "nomodeset") == 0) {
+			/* Use genfb instead of drm driver. */
+                        opt_nomodeset = true;
+                        break;
+                }
+                cmdline += strlen(cmdline) + 1;
+        }
+}
+
 void
 mainbus_attach(device_t parent, device_t self, void *aux)
 {
@@ -85,6 +112,8 @@ mainbus_attach(device_t parent, device_t self, void *aux)
 	aprint_normal(": Nintendo Wii%s%s\n",
 	    wiiu_plat ? " U" : "",
 	    (!wiiu_plat || wiiu_native) ? "" : " (vWii)");
+
+	mainbus_parse_cmdline();
 
 	maa.maa_bst = &wii_mem_tag;
 	maa.maa_dmat = &wii_bus_dma_tag;
@@ -103,15 +132,24 @@ mainbus_attach(device_t parent, device_t self, void *aux)
 	maa.maa_irq = PI_IRQ_EXI;
 	config_found(self, &maa, mainbus_print, CFARGS_NONE);
 
-	maa.maa_name = "genfb";
-	if (wiiu_native) {
-		maa.maa_addr = WIIU_GX2_BASE;
-		maa.maa_irq = WIIU_PI_IRQ_GPU7;
+	if (opt_nomodeset) {
+		maa.maa_name = "genfb";
+		if (wiiu_native) {
+			maa.maa_addr = WIIU_GX2_BASE;
+			maa.maa_irq = WIIU_PI_IRQ_GPU7;
+		} else {
+			maa.maa_addr = VI_BASE;
+			maa.maa_irq = PI_IRQ_VI;
+		}
+		config_found(self, &maa, mainbus_print, CFARGS_NONE);
 	} else {
-		maa.maa_addr = VI_BASE;
-		maa.maa_irq = PI_IRQ_VI;
+		KASSERT(wiiu_native);
+
+		maa.maa_name = "gxpci";
+		maa.maa_addr = MAINBUSCF_ADDR_DEFAULT;
+		maa.maa_irq = MAINBUSCF_IRQ_DEFAULT;
+		config_found(self, &maa, mainbus_print, CFARGS_NONE);
 	}
-	config_found(self, &maa, mainbus_print, CFARGS_NONE);
 
 	maa.maa_name = "ahb";
 	maa.maa_addr = MAINBUSCF_ADDR_DEFAULT;

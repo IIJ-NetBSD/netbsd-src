@@ -1,4 +1,4 @@
-/* $NetBSD: wiiu.h,v 1.4 2026/02/07 13:06:19 jmcneill Exp $ */
+/* $NetBSD: wiiu.h,v 1.5 2027/01/01 16:36:18 jmcneill Exp $ */
 
 /*-
  * Copyright (c) 2025-2026 Jared McNeill <jmcneill@invisible.ca>
@@ -35,6 +35,8 @@
 
 #include <machine/wii.h>
 
+#include "opt_nintendo.h"
+
 #define WIIU_MEM1_BASE			0x00000000
 #define WIIU_MEM1_SIZE			0x02000000	/* 32 MB */
 #define WIIU_MEM0_BASE			0x08000000
@@ -53,6 +55,25 @@
 
 #define WIIU_GX2_BASE			0x0c200000
 #define WIIU_GX2_SIZE			0x80000
+
+#ifndef GX2_VRAM_MB
+#define GX2_VRAM_MB 0
+#endif
+
+#if GX2_VRAM_MB != 0 && \
+    GX2_VRAM_MB != 32 && \
+    GX2_VRAM_MB != 64 && \
+    GX2_VRAM_MB != 128 && \
+    GX2_VRAM_MB != 256
+#error GX2_VRAM_MB must be 0, 32, 64, 128, or 256
+#endif
+
+#define GX2_VRAM_SIZE			(GX2_VRAM_MB * 1024 * 1024)
+#if GX2_VRAM_MB == 0
+#define GX2_VRAM_START			0
+#else
+#define GX2_VRAM_START			(0x90000000 - GX2_VRAM_SIZE)
+#endif
 
 #define WIIU_DSP_BASE			0x0c280000
 

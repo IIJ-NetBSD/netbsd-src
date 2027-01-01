@@ -1,4 +1,4 @@
-/* $NetBSD: machdep.c,v 1.8 2026/11/10 03:43:25 thorpej Exp $ */
+/* $NetBSD: machdep.c,v 1.9 2027/01/01 16:36:18 jmcneill Exp $ */
 
 /*
  * Copyright (c) 2002, 2024 The NetBSD Foundation, Inc.
@@ -63,7 +63,7 @@
 #define _POWERPC_BUS_DMA_PRIVATE
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.8 2026/11/10 03:43:25 thorpej Exp $");
+__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.9 2027/01/01 16:36:18 jmcneill Exp $");
 
 #include "opt_compat_netbsd.h"
 #include "opt_ddb.h"
@@ -72,6 +72,7 @@ __KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.8 2026/11/10 03:43:25 thorpej Exp $");
 #include "opt_ns.h"
 #include "opt_oea.h"
 #include "opt_multiprocessor.h"
+#include "opt_nintendo.h"
 
 #include <sys/param.h>
 #include <sys/buf.h>
@@ -353,6 +354,13 @@ wiiu_init_memmap(u_int endkernel)
 	/* MEM2 2GB */
 	physmemr[2].start  = 0x10000000;
 	physmemr[2].size   = 0x80000000;
+	/*
+	 * Carve out VRAM for the GPU. This must be removed from the
+	 * physmemr[] array or else oea_batinit() will cover it with a
+	 * WB BAT entry, which conflicts with the WC BAT entry that we
+	 * want for this range.
+	 */
+	physmemr[2].size  -= GX2_VRAM_SIZE;
 
 	physmemr[3].size   = 0;
 
@@ -362,9 +370,10 @@ wiiu_init_memmap(u_int endkernel)
 
 	/*
 	 * MEM2 available memory. Reserved regions:
-	 *   USB DMA			0x10000000 - 0x103fffff
-	 *   Sound DMA			0x10400000 - 0x1041ffff
-	 *   Framebuffer		0x17500000 - 0x17a7ffff
+	 *   USB DMA			0x10000000     - 0x103fffff
+	 *   Sound DMA			0x10400000     - 0x1041ffff
+	 *   Framebuffer		0x17500000     - 0x17a7ffff
+	 *   GPU			GX2_VRAM_START - 0x8fffffff
 	 */
 	availmemr[1].start = 0x10420000;
 	availmemr[1].size  = 0x17500000 - availmemr[1].start;
@@ -443,6 +452,9 @@ initppc(u_int startkernel, u_int endkernel, u_int args, void *btinfo)
 		oea_batinit(
 		    WII_IOMEM_BASE, BAT_BL_32M,
 		    0);
+#if GX2_VRAM_START != 0
+		oea_iobat_add_wc(GX2_VRAM_START, (GX2_VRAM_SIZE >> 15) - 4);
+#endif
 	} else {
 		oea_batinit(
 		    EFB_BASE, BAT_BL_128M,

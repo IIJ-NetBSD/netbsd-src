@@ -1,4 +1,4 @@
-# $NetBSD: files.dev,v 1.1 2026/01/09 22:54:29 jmcneill Exp $
+# $NetBSD: files.dev,v 1.2 2027/01/01 16:36:18 jmcneill Exp $
 #
 #
 
@@ -73,3 +73,8 @@ file	arch/evbppc/nintendo/dev/hwaes.c		hwaes
 
 attach	ahcisata at ahb with ahcisata_ahb
 file	arch/evbppc/nintendo/dev/ahcisata_ahb.c 	ahcisata_ahb
+
+device	gxpci: pcibus
+attach	gxpci at mainbus
+file	arch/evbppc/nintendo/dev/gx2.c			gxpci
+defparam opt_nintendo.h		GX2_VRAM_MB
