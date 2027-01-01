@@ -1,4 +1,4 @@
-# $NetBSD: HACKS,v 1.261 2026/12/30 09:46:55 kre Exp $
+# $NetBSD: HACKS,v 1.262 2027/01/01 15:24:29 kre Exp $
 #
 # This file is intended to document workarounds for currently unsolved
 # (mostly) compiler bugs.
@@ -1062,6 +1062,7 @@ kcah
 
 hack	libdtrace: flex generates bad code
 cdate	Wed Dec 30 09:32:56 UTC 2026 (2026-12-30 09:32:56 +0000)
+mdate	1 Jan 2027
 who	kre
 file	src/external/cddl/osnet/dist/lib/libdtrace/common/dt_lex.l : 1.6 : 408 : 410
 descr
@@ -1077,4 +1078,10 @@ descr
 		<S3>\"{RGX_STR}$ xyerror(...);
 
 	it seems to work (at least the resulting .c file compiles).
+
+   update:
+	flex bug fixed in flex 2.7.28
+		(-> NetBSD HEAD 2026-12-30 21:00:19 +0000)
+	hack in libdtrace/common/dt_lex.l removed in rev 1.7
+		(-> NetBSD HEAD 2026-12-30 21:37:18 +0000)
 kcah
