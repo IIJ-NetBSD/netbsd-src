@@ -1,4 +1,4 @@
-#	$NetBSD: Makefile,v 1.106 2024/06/08 09:09:19 rillig Exp $
+#	$NetBSD: Makefile,v 1.107 2027/01/02 02:25:43 rillig Exp $
 
 .include <bsd.own.mk>
 
@@ -20,6 +20,7 @@ LOBJS.${PROG}+=		${SRCS:M*.y:.y=.ln}
 LOBJS.${PROG}+=		${SRCS:M*.l:.l=.ln}
 LINTFLAGS.cgram.c+=	-X 351		# 'extern' declaration in .c file
 LINTFLAGS.scan.c+=	-X 107,126,330,331,332,333	# strict bool mode
+LINTFLAGS.scan.c+=	-X 117		# '>>' on signed integer
 LINTFLAGS.scan.c+=	-X 192,214	# due to suppressed bool errors
 LINTFLAGS.scan.c+=	-X 307		# static variable unused
 LINTFLAGS.scan.c+=	-X 351		# 'extern' declaration in .c file
