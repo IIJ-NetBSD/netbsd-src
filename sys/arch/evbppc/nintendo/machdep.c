@@ -1,4 +1,4 @@
-/* $NetBSD: machdep.c,v 1.9 2027/01/01 16:36:18 jmcneill Exp $ */
+/* $NetBSD: machdep.c,v 1.10 2027/01/02 11:47:41 jmcneill Exp $ */
 
 /*
  * Copyright (c) 2002, 2024 The NetBSD Foundation, Inc.
@@ -63,7 +63,7 @@
 #define _POWERPC_BUS_DMA_PRIVATE
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.9 2027/01/01 16:36:18 jmcneill Exp $");
+__KERNEL_RCSID(0, "$NetBSD: machdep.c,v 1.10 2027/01/02 11:47:41 jmcneill Exp $");
 
 #include "opt_compat_netbsd.h"
 #include "opt_ddb.h"
@@ -507,6 +507,13 @@ mem_regions(struct mem_region **mem, struct mem_region **avail)
 void
 cpu_startup(void)
 {
+#if NGENFB > 0
+	if (wiiu_native) {
+		extern void wiiufb_consinit_wc(void);
+		wiiufb_consinit_wc();
+	}
+#endif
+
 	oea_startup(NULL);
 
 	/*

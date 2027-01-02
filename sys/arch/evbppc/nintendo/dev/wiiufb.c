@@ -1,4 +1,4 @@
-/* $NetBSD: wiiufb.c,v 1.5 2026/02/01 12:09:40 jmcneill Exp $ */
+/* $NetBSD: wiiufb.c,v 1.6 2027/01/02 11:47:41 jmcneill Exp $ */
 
 /*-
  * Copyright (c) 2025 Jared McNeill <jmcneill@invisible.ca>
@@ -27,7 +27,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: wiiufb.c,v 1.5 2026/02/01 12:09:40 jmcneill Exp $");
+__KERNEL_RCSID(0, "$NetBSD: wiiufb.c,v 1.6 2027/01/02 11:47:41 jmcneill Exp $");
 
 #include <sys/param.h>
 #include <sys/bus.h>
@@ -135,6 +135,7 @@ static void	wiiufb_gpu_set(uint16_t, uint32_t);
 static void	wiiufb_gpu_clear(uint16_t, uint32_t);
 
 void		wiiufb_consinit(void);
+void		wiiufb_consinit_wc(void);
 
 static struct genfb_ops wiiufb_ops = {
 	.genfb_ioctl = wiiufb_ioctl,
@@ -634,4 +635,15 @@ wiiufb_consinit(void)
 	ri->ri_ops.allocattr(ri, 0, 0, 0, &defattr);
 
 	wsdisplay_preattach(&wiiufb_stdscreen, ri, 0, 0, defattr);
+}
+
+void
+wiiufb_consinit_wc(void)
+{
+	/*
+	 * Must be called after pmap is initialized to setup a WC mapping
+	 * for the early console console to use.
+	 */
+	wiiufb_console_screen.scr_ri.ri_hwbits = 
+	    mapiodev(WIIUFB_BASE, WIIUFB_SIZE, true);
 }
