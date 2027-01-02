@@ -1,4 +1,4 @@
-/*	$NetBSD: cpu_subr.c,v 1.113 2027/01/01 16:03:29 jmcneill Exp $	*/
+/*	$NetBSD: cpu_subr.c,v 1.114 2027/01/02 00:00:55 jmcneill Exp $	*/
 
 /*-
  * Copyright (c) 2001 Matt Thomas.
@@ -34,7 +34,7 @@
  */
 
 #include <sys/cdefs.h>
-__KERNEL_RCSID(0, "$NetBSD: cpu_subr.c,v 1.113 2027/01/01 16:03:29 jmcneill Exp $");
+__KERNEL_RCSID(0, "$NetBSD: cpu_subr.c,v 1.114 2027/01/02 00:00:55 jmcneill Exp $");
 
 #include "sysmon_envsys.h"
 
@@ -739,7 +739,13 @@ cpu_setup(device_t self, struct cpu_info *ci)
 	case IBMESPRESSO:
 		hid0 |= HID0_DBP;
 		hid0 |= HID0_IFEM | HID0_ABE;
-		hid0 |= HID0_BTIC | HID0_SGE | HID0_BHT | HID0_NHR;
+		hid0 |= HID0_BTIC | HID0_BHT | HID0_NHR;
+		/*
+		 * It would be nice to enable store gathering, but it
+		 * seems to cause SD card corruption. Disable it until we
+		 * figure out why.
+		 */
+		hid0 &= ~HID0_SGE;
 		break;
 
 	case MPC7400:
