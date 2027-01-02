@@ -1,4 +1,4 @@
-#	$NetBSD: files.aarch64,v 1.46 2026/05/11 19:36:06 yurix Exp $
+#	$NetBSD: files.aarch64,v 1.47 2027/01/02 07:39:12 skrll Exp $
 
 defflag opt_cpuoptions.h	AARCH64_ALIGNMENT_CHECK
 defflag opt_cpuoptions.h	AARCH64_EL0_STACK_ALIGNMENT_CHECK
@@ -117,6 +117,7 @@ file	arch/aarch64/aarch64/syscall.c
 file	arch/aarch64/aarch64/trap.c
 file	arch/aarch64/aarch64/fault.c
 file	arch/aarch64/aarch64/vectors.S
+file	arch/aarch64/aarch64/vectors_el2.S
 file	arch/aarch64/aarch64/vm_machdep.c
 
 # pmap

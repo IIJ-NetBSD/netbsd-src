@@ -1,4 +1,4 @@
-/*	$NetBSD: locore_el2.S,v 1.20 2026/12/30 09:09:44 skrll Exp $	*/
+/*	$NetBSD: locore_el2.S,v 1.21 2027/01/02 07:39:12 skrll Exp $	*/
 
 /*-
  * Copyright (c) 2012-2014 Andrew Turner
@@ -31,7 +31,7 @@
 #include <aarch64/asm.h>
 #include "assym.h"
 
-RCSID("$NetBSD: locore_el2.S,v 1.20 2026/12/30 09:09:44 skrll Exp $")
+RCSID("$NetBSD: locore_el2.S,v 1.21 2027/01/02 07:39:12 skrll Exp $")
 
 /*
  * For use in #include "locore_el2.S".
@@ -164,32 +164,6 @@ no_el2_host_mode:
 	     __BIT(5) | /* CP15BEN */					\
 	     __BIT(4)   /* SA0 */					\
 	)
-
-#define	VECT_EMPTY	\
-	.align 7;	\
-	1:	b	1b
-
-	.align 11
-hyp_vectors:
-	VECT_EMPTY	/* Synchronous EL2t */
-	VECT_EMPTY	/* IRQ EL2t */
-	VECT_EMPTY	/* FIQ EL2t */
-	VECT_EMPTY	/* Error EL2t */
-
-	VECT_EMPTY	/* Synchronous EL2h */
-	VECT_EMPTY	/* IRQ EL2h */
-	VECT_EMPTY	/* FIQ EL2h */
-	VECT_EMPTY	/* Error EL2h */
-
-	VECT_EMPTY	/* Synchronous 64-bit EL1 */
-	VECT_EMPTY	/* IRQ 64-bit EL1 */
-	VECT_EMPTY	/* FIQ 64-bit EL1 */
-	VECT_EMPTY	/* Error 64-bit EL1 */
-
-	VECT_EMPTY	/* Synchronous 32-bit EL1 */
-	VECT_EMPTY	/* IRQ 32-bit EL1 */
-	VECT_EMPTY	/* FIQ 32-bit EL1 */
-	VECT_EMPTY	/* Error 32-bit EL1 */
 
 drop_to_el1_inline_done:
 	nop
